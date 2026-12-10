@@ -4,7 +4,7 @@
 # the key is made in a directory of its own.
 set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-Z="$here/bin/zoozve"
+Z="${ZOOZVE_TEST_BIN:-$here/bin/zoozve}"   # ZOOZVE_TEST_BIN=result/bin/zoozve: the Nix package
 work="$(mktemp -d)"
 export CITLALPOL_CONFIG="$work/config"
 fails=0

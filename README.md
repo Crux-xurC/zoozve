@@ -52,6 +52,20 @@ wrong). zoozve/1 (2026-11-25) had the port only; it is not spoken any more. A fi
 closes the connection. Any program that speaks this line can be a gate, in any language — zoozve is one, in python3's standard
 library.
 
-Needs: python3. `test/run.sh` checks it without reaching the network. MIT license.
+Needs: python3. `test/run.sh` checks it without reaching the network (`ZOOZVE_TEST_BIN=$PWD/result/bin/zoozve` checks the Nix package). MIT license.
 
 **Version 0.1.0** (2026-11-25), a development release.
+
+## Nix
+
+The flake pins the same nixpkgs revision as the other tools. `nix develop` provides `zoozve`; `nix run` runs it directly:
+
+```sh
+nix develop
+zoozve key
+zoozve --port 55432 --to 127.0.0.1:3306
+
+# without entering the development shell
+nix run .#zoozve -- key
+nix run .#zoozve -- --port 55432 --to 127.0.0.1:3306
+```
