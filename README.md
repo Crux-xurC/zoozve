@@ -33,6 +33,15 @@ zoozve serve                                       # every gate of it (--gates <
 python3 examples/pong.py --port 18080              # the smallest server to put behind one: GET /ping -> pong
 ```
 
+`examples/sequence.py` is a server that also says what it does and can be told to stop: three steps, again and again, over a WebSocket on
+`127.0.0.1` (JSON-RPC 2.0). Its events have the form of [witness](https://github.com/Crux-xurC/witness)'s, so what shows those (Tezcatl's `activity_map`: a
+picture that moves) shows these; `stop`, `resume` and `step` are requests. It is the basic shape of a check by hand: something repeats, one watches,
+and stops it. It needs no gate, and works behind one.
+
+```sh
+python3 examples/sequence.py --port 18081 --name shop --steps ask,pay,send --seconds 1     # its head says all it sends and takes
+```
+
 `zoozve key` makes the key without Citlalpol (and says where it is); `--key <file>` uses another file. The gate listens on
 `127.0.0.1` only; the key must not be readable by others.
 

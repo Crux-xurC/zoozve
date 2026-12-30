@@ -4,7 +4,7 @@ What zoozve promises to work, what happens outside that, and what a person does 
 is used with Citlalpol: [Citlalpol's design, `pass` and `to`](https://github.com/Crux-xurC/Citlalpol/blob/main/docs/design.md#pass-and-to).
 
 **Status (2026-11-27).** `bin/zoozve` (python3's standard library) does what the rows below promise; `test/run.sh` checks them
-(12 checks, no network).
+(no network).
 
 ## How to read it (for people and AI reviewing or verifying)
 
@@ -40,3 +40,4 @@ person set up**, so a committed file cannot aim the wall at whatever else listen
 | **Who can read the key** | You, outside the wall: anything running as you outside can make a gate | — (the wall is for the programs inside) |
 | **IPv6** | zoozve listens on `127.0.0.1` only; a `to` of `[::1]:<port>` reaches it only through another gate implementation listening there (the answer then names `[::1]:<port>`) | Use `127.0.0.1` in `to` |
 | **zoozve/1** (2026-11-25, the port only in the HMAC) | Not spoken any more: a `ZOOZVE/1` line is not a challenge, so the gate closes the connection and an older Citlalpol refuses the `to` | Update Citlalpol (and Citlalpol_without_nix) and zoozve together, and restart citld and the gates |
+| **`examples/`** | `pong.py` and `sequence.py` are servers to try things with. `sequence.py` listens on `127.0.0.1` and refuses web pages (an `Origin`), but any program of this machine may stop it; it keeps nothing, and begins at round 1 when started again | Do not put anything behind its `stop` that matters |

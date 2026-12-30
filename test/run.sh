@@ -82,6 +82,23 @@ check "zoozve serve: every gate of gates.json (beside the key) answers and relay
 check "examples/pong.py answers /ping" '[ "$(curl -sS -m3 "http://127.0.0.1:$pongp/ping")" = pong ]'
 echo '{"gates": []}' > "$work/empty.json"
 check "zoozve serve with no gate says so" '! "$Z" serve --gates "$work/empty.json" 2>/dev/null'
+seqp="$(port)"; g3="$(port)"
+python3 "$here/examples/sequence.py" --port "$seqp" --name t --steps a,b,c --seconds 0.2 >/dev/null 2>"$work/seq.err" &
+seq_pid=$!; pids="$pids $!"
+"$Z" --port "$g3" --to "127.0.0.1:$seqp" 2>/dev/null &
+pids="$pids $!"
+sleep 0.7
+echo "examples/sequence.py:"
+timeout 60 python3 "$here/test/sequence.py" "$seqp" "$g3" "$key" || fails=$((fails + 1))
+# told to end while somebody is connected
+python3 -c 'import socket, sys, time
+c = socket.create_connection(("127.0.0.1", int(sys.argv[1])))
+c.sendall(b"GET / HTTP/1.1\r\nUpgrade: websocket\r\nSec-WebSocket-Key: x\r\n\r\n"); c.recv(500); print("in", flush=True); time.sleep(5)' "$seqp" >"$work/in" &
+pids="$pids $!"
+for _ in $(seq 40); do [ -s "$work/in" ] && break; sleep 0.05; done
+kill "$seq_pid"; wait "$seq_pid"; ended=$?
+check "...told to end with a reader there: it ends, with nothing to complain of" '[ "$ended" = 0 ] && [ -s "$work/in" ] && [ ! -s "$work/seq.err" ]'
+check "...a step named as one of its own is refused" '! python3 "$here/examples/sequence.py" --steps a,round 2>/dev/null'
 chmod 644 "$key"
 check "a key others can read is refused" '! "$Z" --port "$(port)" --to 127.0.0.1:1 2>/dev/null'
 chmod 600 "$key"
